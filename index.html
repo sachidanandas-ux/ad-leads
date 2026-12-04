@@ -125,6 +125,24 @@ tfoot td{font-weight:700;background:var(--paper)}
 .f-stage .fl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-top:4px;font-weight:600}
 .f-stage.f-sep{background:transparent;border:none;min-width:16px;display:flex;align-items:center;justify-content:center;color:var(--line-strong);font-size:1.1rem;padding:0;cursor:default}
 .f-stage.f-sep:hover{background:transparent}
+/* ── MULTI-SELECT DROPDOWN ── */
+.ms-wrap{position:relative;min-width:135px}
+.ms-btn{width:100%;background:var(--card);border:1px solid var(--line-strong);border-radius:9px;padding:7px 28px 7px 11px;font-family:var(--sans);font-size:13px;color:var(--ink);cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.ms-btn::after{content:'▾';font-size:.6rem;color:var(--ink-soft);position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.ms-btn:hover{border-color:var(--acc)}
+.ms-drop{position:absolute;top:calc(100% + 4px);left:0;z-index:100;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;min-width:210px;max-height:260px;overflow-y:auto;display:none;box-shadow:0 8px 28px rgba(40,38,28,.16)}
+.ms-drop.open{display:block}
+.ms-srch{position:sticky;top:0;padding:8px 11px;background:var(--card);border:none;border-bottom:1px solid var(--line);width:100%;font-family:var(--sans);font-size:13px;color:var(--ink);outline:none;z-index:1}
+.ms-srch:focus{background:var(--paper)}
+.ms-all{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:37px;background:var(--paper);z-index:1}
+.ms-all:hover,.ms-opt:hover{background:var(--paper)}
+.ms-opt{display:flex;align-items:center;gap:8px;padding:6px 11px;cursor:pointer;font-family:var(--sans);font-size:12.5px;color:var(--ink)}
+.ms-opt input,.ms-all input{width:14px;height:14px;accent-color:var(--acc);flex-shrink:0;cursor:pointer}
+/* ── TABLE COLUMN WIDTHS ── */
+col.c-dim{width:180px}
+col.c-num{width:84px}
+col.c-bar{width:120px}
+col.c-tat{width:140px}
 #loaderOverlay{position:fixed;inset:0;background:var(--paper);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .spinner{width:32px;height:32px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -204,10 +222,46 @@ tfoot td{font-weight:700;background:var(--paper)}
     </select>
   </div>
   <div class="cdiv"></div>
-  <div class="cgrp"><label>City</label><select class="fsel" id="fcsel" onchange="filterSel('fc',this)"><option value="">All cities</option></select></div>
-  <div class="cgrp"><label>Source</label><select class="fsel" id="fssel" onchange="filterSel('fs',this)"><option value="">All sources</option></select></div>
-  <div class="cgrp"><label>Tele-Agent</label><select class="fsel" id="ftsel" onchange="filterSel('ft',this)"><option value="">All</option></select></div>
-  <div class="cgrp"><label>BDE Agent</label><select class="fsel" id="fbsel" onchange="filterSel('fb',this)"><option value="">All</option></select></div>
+  <div class="cgrp">
+    <label>City</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="toggleMS('fc')"><span id="fclbl">All cities</span></button>
+      <div class="ms-drop" id="fcdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="srchMS(this,'fc')">
+        <div class="ms-all" onclick="msAll('fc')"><input type="checkbox" id="fcca" checked>All</div>
+        <div id="fcopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>Source</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="toggleMS('fs')"><span id="fslbl">All sources</span></button>
+      <div class="ms-drop" id="fsdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="srchMS(this,'fs')">
+        <div class="ms-all" onclick="msAll('fs')"><input type="checkbox" id="fsca" checked>All</div>
+        <div id="fsopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>Tele-Agent</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="toggleMS('ft')"><span id="ftlbl">All</span></button>
+      <div class="ms-drop" id="ftdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="srchMS(this,'ft')">
+        <div class="ms-all" onclick="msAll('ft')"><input type="checkbox" id="ftca" checked>All</div>
+        <div id="ftopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>BDE Agent</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="toggleMS('fb')"><span id="fblbl">All BDEs</span></button>
+      <div class="ms-drop" id="fbdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="srchMS(this,'fb')">
+        <div class="ms-all" onclick="msAll('fb')"><input type="checkbox" id="fbca" checked>All</div>
+        <div id="fbopts"></div>
+      </div>
+    </div>
+  </div>
   <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
 </div>
 <div class="cohort-bar" id="cohortBar">Showing: <span class="ck" id="cohortLabel">—</span></div>
@@ -268,23 +322,63 @@ tfoot td{font-weight:700;background:var(--paper)}
 </div>
 <div class="ctrl">
   <div class="cgrp">
-    <label>Pivot by</label>
-    <select class="fsel" id="an-dimsel" onchange="anPickDimSel(this.value)">
+    <label>Dimension 1</label>
+    <select class="fsel" id="an-d1sel" onchange="anPickDimSel(1,this.value)">
       <option value="overall">Overall</option>
       <option value="month">Month</option>
       <option value="city">City</option>
       <option value="bde">BDE Agent</option>
+      <option value="bucket">Bucket</option>
+      <option value="fake_flag">Fake Flag</option>
+    </select>
+  </div>
+  <div class="cgrp">
+    <label>Dimension 2</label>
+    <select class="fsel" id="an-d2sel" onchange="anPickDimSel(2,this.value)">
+      <option value="overall">Overall</option>
+      <option value="month">Month</option>
+      <option value="city">City</option>
+      <option value="bde">BDE Agent</option>
+      <option value="bucket">Bucket</option>
+      <option value="fake_flag">Fake Flag</option>
     </select>
   </div>
   <div class="cdiv"></div>
-  <div class="cgrp"><label>City</label><select class="fsel" id="an-citysel" onchange="anFilterSel('city',this)"><option value="">All cities</option></select></div>
-  <div class="cgrp"><label>BDE Agent</label><select class="fsel" id="an-bdesel" onchange="anFilterSel('bde',this)"><option value="">All</option></select></div>
-  <div class="cgrp"><label>Bucket</label>
-    <select class="fsel" id="an-bucketsel" onchange="anFilterSel('bucket',this)">
-      <option value="">All buckets</option>
-      <option value="Hot">Hot</option><option value="Cold">Cold</option>
-      <option value="Fake">Fake</option><option value="No Outcome">No Outcome</option>
-      <option value="Not Connected">Not Connected</option>
+  <div class="cgrp">
+    <label>City</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="anToggleMS('city')"><span id="an-fclbl">All cities</span></button>
+      <div class="ms-drop" id="an-fcdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="anSrchMS(this,'city')">
+        <div class="ms-all" onclick="anMsAll('city')"><input type="checkbox" id="an-fcca" checked>All</div>
+        <div id="an-fcopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>BDE Agent</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="anToggleMS('bde')"><span id="an-fblbl">All</span></button>
+      <div class="ms-drop" id="an-fbdrop">
+        <input class="ms-srch" placeholder="Search…" oninput="anSrchMS(this,'bde')">
+        <div class="ms-all" onclick="anMsAll('bde')"><input type="checkbox" id="an-fbca" checked>All</div>
+        <div id="an-fbopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>Bucket</label>
+    <div class="ms-wrap"><button class="ms-btn" onclick="anToggleMS('bucket')"><span id="an-fklbl">All buckets</span></button>
+      <div class="ms-drop" id="an-fkdrop">
+        <div class="ms-all" onclick="anMsAll('bucket')"><input type="checkbox" id="an-fkca" checked>All</div>
+        <div id="an-fkopts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cgrp">
+    <label>Fake Flag</label>
+    <select class="fsel" id="an-ffsel" onchange="anFilterFF(this.value)" style="min-width:110px">
+      <option value="">All leads</option>
+      <option value="1">Flagged only</option>
+      <option value="0">Clean only</option>
     </select>
   </div>
   <button class="reset-btn" onclick="anReset()">↺ Reset</button>
@@ -463,11 +557,10 @@ function pickDim(n,val,lbl){
   closeAll();sortCol=1;sortDir=-1;render();
 }
 function closeAll(){
-  document.querySelectorAll('.cs-drop,.ms-drop').forEach(d=>d.classList.remove('open'));
-  document.querySelectorAll('.cs-btn').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('#tab-ad .ms-drop,#tab-an .ms-drop').forEach(d=>d.classList.remove('open'));
 }
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.cs-wrap')&&!e.target.closest('.ms-wrap')&&!e.target.closest('.modal'))closeAll();
+  if(!e.target.closest('.ms-wrap')&&!e.target.closest('.modal')){closeAll();anCloseAll();}
 });
 
 // ── Multi select ──────────────────────────────────────────────────────
@@ -498,7 +591,9 @@ function resetAll(){
   Object.keys(MC).forEach(id=>{sel[id]=new Set(MC[id].all());buildMS(id);updateMSLbl(id);});
   selMonth=null;mtdDay=31;mtdUserDay=null;
   pickAnchor('fwd_date','Forwarded Date');
-  pickDim(1,'overall','Overall');pickDim(2,'overall','Overall');
+  document.getElementById('d1sel').value='overall'; pickDimSel(1,'overall');
+  document.getElementById('d2sel').value='overall'; pickDimSel(2,'overall');
+  document.getElementById('dAsel').value='fwd_date';
   updateMtdSlider();
 }
 
@@ -691,14 +786,15 @@ function render(){
 
   let cg=`<col class="c-dim">`;
   if(showD2)cg+=`<col class="c-dim">`;
-  cg+=`<col class="c-num"><col class="c-bar"><col class="c-num"><col class="c-bar"><col class="c-num"><col class="c-num"><col class="c-bar"><col class="c-tat">`;
+  cg+=`<col class="c-num"><col class="c-bar"><col class="c-num"><col class="c-bar"><col class="c-num"><col class="c-bar"><col class="c-bar"><col class="c-num"><col class="c-tat">`;
   document.getElementById('colgroup').innerHTML=cg;
 
   document.getElementById('thead').innerHTML=`<tr>
     ${ch(0,d1lbl,'left')}${showD2?`<th class="left">${DL[dim2]}</th>`:''}
     ${ch(1,'Forwarded')}${ch(2,'Met %')}${ch(3,'Met')}
     ${ch(4,'BV %')}${ch(5,'Biz Vrfd')}
-    ${ch(6,'Conv ★')}${ch(7,'Conv %')}
+    <th>BV Bar</th>
+    ${ch(7,'Conv %')}${ch(6,'Conv ★')}
     ${ch(8,'TAT (Meet→Visit)')}
   </tr>`;
 
@@ -728,8 +824,9 @@ function render(){
     <td><span class="dl dl-met" onclick="drillDown('${kTM}','Met — Total','var(--met)','${ctx}')">${fmt(totMetR.length)}</span></td>
     <td>${bar(pct(totBvR.length,totMetR.length),'bvv')}</td>
     <td><span class="dl dl-bv" onclick="drillDown('${kTB}','Biz Verified — Total','var(--bv)','${ctx}')">${fmt(totBvR.length)}</span></td>
-    <td><span class="dl dl-cv" onclick="drillDown('${kTC}','Conv ★ — Total','var(--cv)','${ctx}')">${fmt(totCvR.length)}</span></td>
+    <td>${bar(pct(totBvR.length,totMetR.length),'bvv')}</td>
     <td>${bar(pct(totCvR.length,totBvR.length),'bcv')}</td>
+    <td><span class="dl dl-cv" onclick="drillDown('${kTC}','Conv ★ — Total','var(--cv)','${ctx}')">${fmt(totCvR.length)}</span></td>
     <td>${tatChip(ftavg,allTats.length)}</td>
   </tr>`;
 
@@ -739,7 +836,7 @@ function render(){
 function srt(col){if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=-1;}render();}
 
 
-// ── AD select-based filter wrappers ──────────────────────────────────
+// ── AD filter wrappers ────────────────────────────────────────────────
 function pickAnchorSel(val){
   const lblMap={fwd_date:'Forwarded Date',meet_date:'Meet Date',fv_date:'First Visit Date'};
   pickAnchor(val, lblMap[val]||val);
@@ -748,24 +845,10 @@ function pickDimSel(n, val){
   if(n===1)dim1=val; else dim2=val;
   sortCol=1;sortDir=-1;render();
 }
-function filterSel(id, el){
-  const val=el.value;
-  const keyMap={fc:'city',fs:'source',ft:'tele',fb:'bde'};
-  sel[id]=val?new Set([val]):new Set(U[keyMap[id]]);
-  render();
-}
-function populateSelects(){
-  [['fcsel','fc',U.city],['fssel','fs',U.source],
-   ['ftsel','ft',U.tele],['fbsel','fb',U.bde]].forEach(([selId,filterId,vals])=>{
-    const el=document.getElementById(selId); if(!el)return;
-    el.innerHTML='<option value="">All</option>'+vals.map(v=>
-      `<option value="${v.replace(/"/g,'&quot;')}">${v}</option>`).join('');
-  });
-}
 function initAD(){
   U={city:uniq('city'),source:uniq('source'),tele:uniq('tele'),bde:uniq('bde')};
   sel.fc=new Set(U.city);sel.fs=new Set(U.source);sel.ft=new Set(U.tele);sel.fb=new Set(U.bde);
-  populateSelects();
+  Object.keys(MC).forEach(id=>{buildMS(id);updateMSLbl(id);});
   buildMonthStrip();updateMtdSlider();render();
 }
 
@@ -800,10 +883,11 @@ async function loadANData(){
   }
   const months=[...new Set(AN.map(r=>r.lead_month).filter(Boolean))].sort();
   AN_ALL_MONTHS.push(...months);
-  const MN_AN={"2026-10": "Oct 26", "2026-11": "Nov 26", "2026-12": "Dec 26", "2027-01": "Jan 27"};
+  const MN_AN={"2026-10":"Oct 26","2026-11":"Nov 26","2026-12":"Dec 26","2027-01":"Jan 27"};
   months.forEach(m=>{AN_MN[m]=MN_AN[m]||m;});
 }
 
+// ── Ananya state ──────────────────────────────────────────────────────
 const AN_ROWS={};let anIdx=0;
 function anStore(leads){const k='a'+(anIdx++);AN_ROWS[k]=leads;return k;}
 function anUniq(f){return[...new Set(AN.map(r=>r[f]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));}
@@ -813,78 +897,66 @@ function anBar(p,color){
   return`<div class="bw"><div class="bb"><div class="bf" style="width:${Math.min(p,100)}%;background:${color}"></div></div><span class="bp">${p}%</span></div>`;
 }
 
-// State
-let anDim='overall', anSelMonth=null, anSortCol=1, anSortDir=-1;
+let anDim1='overall', anDim2='overall', anSelMonth=null, anSortCol=1, anSortDir=-1;
+let anFFFilter=''; // fake flag filter: ''=all, '1'=flagged, '0'=clean
 const anSel={
-  city: new Set(anUniq('city')),
-  bde:  new Set(anUniq('bde')),
+  city:   new Set(),
+  bde:    new Set(),
   bucket: new Set(['Hot','Cold','Fake','No Outcome','Not Connected','Other']),
 };
 
-// ── Multi-select setup ────────────────────────────────────────────────
+// Multi-select config
 const AN_MC={
-  city:   {all:()=>anUniq('city'),  lbl:'an-fclbl', ca:'an-fcca', opts:'an-fcopts', drop:'an-fcdrop', def:'All'},
-  bde:    {all:()=>anUniq('bde'),   lbl:'an-fblbl', ca:'an-fbca', opts:'an-fbopts', drop:'an-fbdrop', def:'All'},
+  city:   {all:()=>anUniq('city'),  lbl:'an-fclbl',ca:'an-fcca',opts:'an-fcopts',drop:'an-fcdrop',def:'All cities'},
+  bde:    {all:()=>anUniq('bde'),   lbl:'an-fblbl',ca:'an-fbca',opts:'an-fbopts',drop:'an-fbdrop',def:'All'},
   bucket: {all:()=>['Hot','Cold','Fake','No Outcome','Not Connected','Other'],
-            lbl:'an-fklbl', ca:'an-fkca', opts:'an-fkopts', drop:'an-fkdrop', def:'All'},
+           lbl:'an-fklbl',ca:'an-fkca',opts:'an-fkopts',drop:'an-fkdrop',def:'All buckets'},
 };
-
 function anBuildMS(id){
   const{all,opts}=AN_MC[id];
   document.getElementById(opts).innerHTML=all().map(v=>
     `<div class="ms-opt" onclick="anToggleOpt('${id}',this)" data-val="${v.replace(/"/g,'&quot;')}">
-      <input type="checkbox" ${anSel[id].has(v)?'checked':''}><span>${v}</span></div>`
-  ).join('');
+      <input type="checkbox" ${anSel[id].has(v)?'checked':''}><span>${v}</span></div>`).join('');
 }
 function anToggleMS(id){
   const open=document.getElementById(AN_MC[id].drop).classList.contains('open');
-  anCloseAll();
-  if(!open)document.getElementById(AN_MC[id].drop).classList.add('open');
+  anCloseAll();if(!open)document.getElementById(AN_MC[id].drop).classList.add('open');
 }
 function anSrchMS(inp,id){
   const q=inp.value.toLowerCase();
   document.querySelectorAll(`#${AN_MC[id].opts} .ms-opt`).forEach(el=>{
-    el.style.display=el.textContent.toLowerCase().includes(q)?'':'none';
-  });
+    el.style.display=el.textContent.toLowerCase().includes(q)?'':'none';});
 }
 function anToggleOpt(id,el){
   const val=el.dataset.val;
   if(anSel[id].has(val))anSel[id].delete(val); else anSel[id].add(val);
   el.querySelector('input').checked=anSel[id].has(val);
   document.getElementById(AN_MC[id].ca).checked=anSel[id].size===AN_MC[id].all().length;
-  anUpdateLbl(id); anRender();
+  anUpdateLbl(id);anRender();
 }
 function anMsAll(id){
   const all=AN_MC[id].all();
   anSel[id]=anSel[id].size===all.length?new Set():new Set(all);
   document.getElementById(AN_MC[id].ca).checked=anSel[id].size===all.length;
-  anBuildMS(id); anUpdateLbl(id); anRender();
+  anBuildMS(id);anUpdateLbl(id);anRender();
 }
 function anUpdateLbl(id){
-  const all=AN_MC[id].all();const n=anSel[id].size;
+  const all=AN_MC[id].all(),n=anSel[id].size;
   document.getElementById(AN_MC[id].lbl).innerHTML=
     n===all.length?AN_MC[id].def:`<span class="badge">${n}</span>`;
 }
-
-// ── Single select (pivot) ─────────────────────────────────────────────
-function anToggleCS(){
-  const drop=document.getElementById('an-d1drop');
-  const open=drop.classList.contains('open');
-  anCloseAll();
-  if(!open){drop.classList.add('open');document.getElementById('an-d1btn').classList.add('open');}
-}
-function anPickDim(val,lbl){
-  anDim=val;
-  document.querySelectorAll('#an-d1drop .cs-item').forEach(el=>el.classList.toggle('active',el.dataset.val===val));
-  document.getElementById('an-d1btn').textContent=lbl;
-  anCloseAll();anSortCol=1;anSortDir=-1;anRender();
-}
+function anFilterFF(val){anFFFilter=val;anRender();}
 function anCloseAll(){
-  document.querySelectorAll('#tab-an .cs-drop,#tab-an .ms-drop').forEach(d=>d.classList.remove('open'));
-  document.querySelectorAll('#tab-an .cs-btn').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('#tab-an .ms-drop').forEach(d=>d.classList.remove('open'));
 }
 
-// ── Month strip ───────────────────────────────────────────────────────
+// Dim selects
+function anPickDimSel(n,val){
+  if(n===1)anDim1=val; else anDim2=val;
+  anSortCol=1;anSortDir=-1;anRender();
+}
+
+// Month strip
 function anBuildStrip(){
   document.getElementById('an-mstrip').innerHTML=
     `<button class="mall ${!anSelMonth?'active':''}" onclick="anPickMonth(null)">All</button>`+
@@ -899,26 +971,23 @@ function anPickMonth(m){
   else bar.style.display='none';
   anRender();
 }
-
 function anReset(){
-  anSelMonth=null;anDim='overall';
-  anSel.city=new Set(anUniq('city'));
-  anSel.bde=new Set(anUniq('bde'));
-  anSel.bucket=new Set(['Hot','Cold','Fake','No Outcome','Not Connected','Other']);
-  document.getElementById('an-dimsel').value='overall';
-  document.getElementById('an-citysel').value='';
-  document.getElementById('an-bdesel').value='';
-  document.getElementById('an-bucketsel').value='';
+  anSelMonth=null;anDim1='overall';anDim2='overall';anFFFilter='';
+  Object.keys(AN_MC).forEach(id=>{anSel[id]=new Set(AN_MC[id].all());anBuildMS(id);anUpdateLbl(id);});
+  document.getElementById('an-d1sel').value='overall';
+  document.getElementById('an-d2sel').value='overall';
+  document.getElementById('an-ffsel').value='';
   document.getElementById('an-cohortBar').style.display='none';
   anBuildStrip();anRender();
 }
 
-// ── Pools ─────────────────────────────────────────────────────────────
+// Pools
 function anPool(){
   return AN.filter(r=>{
     if(!anSel.city.has(r.city))return false;
     if(!anSel.bde.has(r.bde))return false;
     if(!anSel.bucket.has(r.bucket))return false;
+    if(anFFFilter!==''&&String(r.fake_flag)!==anFFFilter)return false;
     if(anSelMonth&&r.lead_month!==anSelMonth)return false;
     return true;
   });
@@ -928,19 +997,30 @@ function anCvPool(){
     if(!anSel.city.has(r.city))return false;
     if(!anSel.bde.has(r.bde))return false;
     if(!r.cv_month)return false;
+    if(anFFFilter!==''&&String(r.fake_flag)!==anFFFilter)return false;
     if(anSelMonth&&r.cv_month!==anSelMonth)return false;
     return true;
   });
 }
 
-// ── Funnel stage ──────────────────────────────────────────────────────
-function fStage(label,val,color,key){
-  const k=key?anStore(AN.filter(r=>r.lead_month===(anSelMonth||r.lead_month)&&anSel.city.has(r.city)&&anSel.bde.has(r.bde))):'';
-  return`<div class="f-stage" ${key?`onclick="anDrillModal('${k}','${label}')" style="cursor:pointer"`:''}><div class="fv" style="color:${color}">${anFmt(val)}</div><div class="fl">${label}</div></div>`;
+// Get dimension value from record
+function anGetVal(r,dim){
+  if(dim==='city')return r.city;
+  if(dim==='bde')return r.bde;
+  if(dim==='bucket')return r.bucket;
+  if(dim==='fake_flag')return r.fake_flag?'⚑ Flagged':'✓ Clean';
+  if(dim==='month')return AN_MN[r.lead_month]||r.lead_month;
+  return 'Overall';
 }
-function fSep(){return'<div class="f-stage f-sep">›</div>';}
 
-// ── Render ────────────────────────────────────────────────────────────
+// Funnel stage
+function fStage(label,val,color,key){
+  return`<div class="f-stage" onclick="anDrillModal('${key}','${label}')" style="cursor:pointer">
+    <div class="fv" style="color:${color}">${anFmt(val)}</div>
+    <div class="fl">${label}</div></div>`;
+}
+
+// Render
 function anRender(){
   Object.keys(AN_ROWS).forEach(k=>delete AN_ROWS[k]);anIdx=0;
   const recs=anPool(), cvRecs=anCvPool();
@@ -953,6 +1033,7 @@ function anRender(){
   const no_out=recs.reduce((s,r)=>s+r.no_outcome,0);
   const audited=hot+cold+fake;
   const conv=cvRecs.length;
+  const m0conv=recs.filter(r=>r.cv_month&&r.cv_month===r.lead_month).length;
 
   // KPIs
   document.getElementById('an-kp').textContent=anFmt(pushed);
@@ -969,84 +1050,83 @@ function anRender(){
   document.getElementById('an-kfs').textContent=audited?anPct(fake,audited)+'% of audited':'—';
   document.getElementById('an-kcv').textContent=anFmt(conv);
   document.getElementById('an-kcvs').textContent=anSelMonth?'closed in '+(AN_MN[anSelMonth]||anSelMonth):'all closes';
-  // M0 conv: leads that converted in the SAME month they were created
-  const m0conv=recs.filter(r=>r.cv_month&&r.cv_month===r.lead_month).length;
   document.getElementById('an-km0').textContent=anFmt(m0conv);
-  document.getElementById('an-km0s').textContent=pushed?+(m0conv/pushed*100).toFixed(1)+'% of pushed':'—';
+  document.getElementById('an-km0s').textContent=pushed?anPct(m0conv,pushed)+'% of pushed':'—';
 
-  // Funnel — compact connected bar
-  const kPushed=anStore(recs);
-  const kConn=anStore(recs.filter(r=>r.connected));
+  // Funnel
+  const kP=anStore(recs),kC=anStore(recs.filter(r=>r.connected));
   const kNc=anStore(recs.filter(r=>r.not_connected));
-  const kHot=anStore(recs.filter(r=>r.hot));
-  const kCold=anStore(recs.filter(r=>r.cold));
-  const kFake=anStore(recs.filter(r=>r.fake));
-  const kNo=anStore(recs.filter(r=>r.no_outcome));
+  const kH=anStore(recs.filter(r=>r.hot)),kCl=anStore(recs.filter(r=>r.cold));
+  const kF=anStore(recs.filter(r=>r.fake)),kNo=anStore(recs.filter(r=>r.no_outcome));
   const kCv=anStore(cvRecs);
-
-  function fs(label,val,color,key){
-    return`<div class="f-stage" onclick="anDrillModal('${key}','${label}')" style="cursor:pointer">
-      <div class="fv" style="color:${color}">${anFmt(val)}</div>
-      <div class="fl">${label}</div></div>`;
-  }
   document.getElementById('an-funnel').innerHTML=
-    fs('Pushed',pushed,'var(--acc)',kPushed)+
+    fStage('Pushed',pushed,'var(--acc)',kP)+
     '<div class="f-stage f-sep">›</div>'+
-    fs('Connected',conn,'var(--met)',kConn)+
-    fs('Not Conn.',not_conn,'var(--muted)',kNc)+
+    fStage('Connected',conn,'var(--met)',kC)+
+    fStage('Not Conn.',not_conn,'var(--muted)',kNc)+
     '<div class="f-stage f-sep">›</div>'+
-    fs('Hot',hot,'#16a34a',kHot)+
-    fs('Cold',cold,'#2563eb',kCold)+
-    fs('Fake',fake,'#dc2626',kFake)+
-    fs('No Outcome',no_out,'var(--muted)',kNo)+
+    fStage('Hot',hot,'#1f7a4d',kH)+
+    fStage('Cold',cold,'#2f5d8a',kCl)+
+    fStage('Fake',fake,'#c0392b',kF)+
+    fStage('No Outcome',no_out,'var(--muted)',kNo)+
     '<div class="f-stage f-sep">›</div>'+
-    fs('Conv ★',conv,'var(--cv)',kCv);
+    fStage('Conv ★',conv,'var(--cv)',kCv);
 
-  // Pivot table
+  // Pivot — dual dimension like AD tab
+  const showD2=anDim1!=='overall'&&anDim2!=='overall'&&anDim1!==anDim2;
+  const effDim=anDim1!=='overall'?anDim1:anDim2;
   let rows=[];
-  if(anDim==='overall'){
-    rows=[{label:'Overall',recs,cvRecs,pushed,conn,not_conn,hot,cold,fake,no_out}];
-  }else{
+  if(anDim1==='overall'&&anDim2==='overall'){
+    rows=[{d1:'Overall',d2:'',recs,cvRecs,pushed,conn,not_conn,hot,cold,fake,no_out}];
+  } else {
     const vm={};
     recs.forEach(r=>{
-      const k=anDim==='city'?r.city:anDim==='month'?(AN_MN[r.lead_month]||r.lead_month):r.bde;
-      if(!vm[k])vm[k]={label:k,recs:[],pushed:0,conn:0,not_conn:0,hot:0,cold:0,fake:0,no_out:0};
+      const k=showD2?anGetVal(r,anDim1)+'|||'+anGetVal(r,anDim2):anGetVal(r,effDim);
+      if(!vm[k])vm[k]={d1:'',d2:'',recs:[],pushed:0,conn:0,not_conn:0,hot:0,cold:0,fake:0,no_out:0};
+      const[d1p,d2p]=k.includes('|||')?k.split('|||'):[k,''];
+      vm[k].d1=d1p;vm[k].d2=d2p;
       vm[k].recs.push(r);
       vm[k].pushed+=r.pushed;vm[k].conn+=r.connected;vm[k].not_conn+=r.not_connected;
       vm[k].hot+=r.hot;vm[k].cold+=r.cold;vm[k].fake+=r.fake;vm[k].no_out+=r.no_outcome;
     });
     const cm={};
     cvRecs.forEach(r=>{
-      const k=anDim==='city'?r.city:anDim==='month'?(AN_MN[r.lead_month]||r.lead_month):r.bde;
+      const k=showD2?anGetVal(r,anDim1)+'|||'+anGetVal(r,anDim2):anGetVal(r,effDim);
       if(!cm[k])cm[k]=[];cm[k].push(r);
     });
     const keys=new Set([...Object.keys(vm),...Object.keys(cm)]);
-    rows=[...keys].map(k=>({...(vm[k]||{label:k,recs:[],pushed:0,conn:0,not_conn:0,hot:0,cold:0,fake:0,no_out:0}),cvRecs:cm[k]||[]}));
+    rows=[...keys].map(k=>({
+      ...(vm[k]||{d1:k,d2:'',recs:[],pushed:0,conn:0,not_conn:0,hot:0,cold:0,fake:0,no_out:0}),
+      cvRecs:cm[k]||[]
+    }));
   }
-  rows=rows.map(r=>{return{...r,conv:(r.cvRecs||[]).length};});
+  rows=rows.map(r=>({...r,conv:(r.cvRecs||[]).length}));
 
-  const SK=['label','pushed','conn','not_conn',null,'hot','cold','fake','no_out','conv'];
+  // Sort
+  const SK=['d1','pushed','conn','not_conn',null,'hot','cold','fake','no_out','conv','m0'];
   rows.sort((a,b)=>{
     const col=anSortCol;if(col===4)return 0;
     if(col===9)return anSortDir*((a.cvRecs||[]).length-(b.cvRecs||[]).length);
-    const kk=SK[col];if(!kk)return 0;
-    if(col===0&&anDim==='month'){
-      const am=Object.keys(AN_MN).find(x=>AN_MN[x]===a.label)||a.label;
-      const bm=Object.keys(AN_MN).find(x=>AN_MN[x]===b.label)||b.label;
-      return anSortDir*am.localeCompare(bm);
+    if(col===10){
+      const am=(a.recs||[]).filter(x=>x.cv_month&&x.cv_month===x.lead_month).length;
+      const bm=(b.recs||[]).filter(x=>x.cv_month&&x.cv_month===x.lead_month).length;
+      return anSortDir*(am-bm);
     }
+    const kk=SK[col];if(!kk)return 0;
     const av=a[kk],bv=b[kk];
     return typeof av==='string'?anSortDir*av.localeCompare(bv):anSortDir*(av-bv);
   });
 
   function ach(i,t){return`<th onclick="anSrt(${i})" style="text-align:right" class="${anSortCol===i?(anSortDir===-1?'sd':'sa'):''} ${i===0?'left':''}">${t}</th>`;}
+  const d1lbl={overall:'Overall',month:'Month',city:'City',bde:'BDE Agent',bucket:'Bucket',fake_flag:'Fake Flag'}[anDim1]||'Dim 1';
 
   document.getElementById('an-colgroup').innerHTML=
-    '<col style="width:185px"><col style="width:72px"><col style="width:72px"><col style="width:84px"><col style="width:72px">'+
-    '<col style="width:56px"><col style="width:56px"><col style="width:56px"><col style="width:78px"><col style="width:66px"><col style="width:72px">';
+    (showD2?'<col style="width:140px"><col style="width:140px">':'<col style="width:180px">')+
+    '<col style="width:72px"><col style="width:72px"><col style="width:84px"><col style="width:72px">'+
+    '<col style="width:56px"><col style="width:56px"><col style="width:56px"><col style="width:78px"><col style="width:66px"><col style="width:66px">';
 
   document.getElementById('an-thead').innerHTML=`<tr>
-    ${ach(0,anDim==='bde'?'BDE Agent':anDim==='month'?'Month':'Dimension')}
+    ${ach(0,d1lbl)}${showD2?`<th class="left">${{overall:'Overall',month:'Month',city:'City',bde:'BDE Agent',bucket:'Bucket',fake_flag:'Fake Flag'}[anDim2]||'Dim 2'}</th>`:''}
     ${ach(1,'Pushed')}${ach(2,'Connected')}${ach(3,'Not Conn.')}
     <th style="text-align:left;font-size:.58rem">Conn%</th>
     ${ach(5,'Hot')}${ach(6,'Cold')}${ach(7,'Fake')}${ach(8,'No Outcome')}${ach(9,'Conv ★')}${ach(10,'M0 Conv')}
@@ -1058,75 +1138,63 @@ function anRender(){
 
   document.getElementById('an-tbody').innerHTML=rows.map(r=>{
     const cr=r.cvRecs||[];
-    const kAll=anStore(r.recs||[]);
-    const kH=anStore((r.recs||[]).filter(x=>x.hot));
-    const kC=anStore((r.recs||[]).filter(x=>x.cold));
-    const kF=anStore((r.recs||[]).filter(x=>x.fake));
+    const m0r=(r.recs||[]).filter(x=>x.cv_month&&x.cv_month===x.lead_month);
+    const kAll=anStore(r.recs||[]),kH=anStore((r.recs||[]).filter(x=>x.hot));
+    const kCl2=anStore((r.recs||[]).filter(x=>x.cold)),kF=anStore((r.recs||[]).filter(x=>x.fake));
     const kNc=anStore((r.recs||[]).filter(x=>x.not_connected));
     const kNo=anStore((r.recs||[]).filter(x=>x.no_outcome));
-    const kCv=anStore(cr);
+    const kCv=anStore(cr),kM0=anStore(m0r);
     return`<tr>
-      <td class="dc left" title="${r.label}">${r.label}</td>
+      <td class="dc left" title="${r.d1}">${r.d1}</td>
+      ${showD2?`<td class="dc left" title="${r.d2}">${r.d2}</td>`:''}
       <td>${dlN(kAll,r.pushed,'var(--acc)')}</td>
       <td style="font-family:var(--mono);text-align:right;color:var(--met)">${anFmt(r.conn)}</td>
       <td>${dlN(kNc,r.not_conn,'var(--muted)')}</td>
       <td>${anBar(anPct(r.conn,r.pushed),'var(--met)')}</td>
-      <td>${dlN(kH,r.hot,'#16a34a')}</td>
-      <td>${dlN(kC,r.cold,'#2563eb')}</td>
-      <td>${dlN(kF,r.fake,'#dc2626')}</td>
+      <td>${dlN(kH,r.hot,'#1f7a4d')}</td>
+      <td>${dlN(kCl2,r.cold,'#2f5d8a')}</td>
+      <td>${dlN(kF,r.fake,'#c0392b')}</td>
       <td>${dlN(kNo,r.no_out,'var(--muted)')}</td>
       <td>${dlN(kCv,r.conv,'var(--cv)')}</td>
-      <td>${dlN(anStore((r.recs||[]).filter(x=>x.cv_month&&x.cv_month===x.lead_month)),
-        (r.recs||[]).filter(x=>x.cv_month&&x.cv_month===x.lead_month).length,'#7c3aed')}</td>
+      <td>${dlN(kM0,m0r.length,'#7c3aed')}</td>
     </tr>`;
   }).join('');
 
   const kTot=anStore(recs),kTotCv=anStore(cvRecs),kTotNc=anStore(recs.filter(x=>x.not_connected));
+  const totM0=recs.filter(x=>x.cv_month&&x.cv_month===x.lead_month);
   document.getElementById('an-tfoot').innerHTML=`<tr>
-    <td class="left">TOTAL</td>
+    <td class="left"${showD2?' colspan="2"':''}>TOTAL</td>
     <td>${dlN(kTot,pushed,'var(--acc)')}</td>
     <td style="font-family:var(--mono);text-align:right;font-weight:700;color:var(--met)">${anFmt(conn)}</td>
     <td>${dlN(kTotNc,not_conn,'var(--muted)')}</td>
     <td>${anBar(anPct(conn,pushed),'var(--met)')}</td>
-    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#16a34a">${anFmt(hot)}</td>
-    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#2563eb">${anFmt(cold)}</td>
-    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#dc2626">${anFmt(fake)}</td>
+    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#1f7a4d">${anFmt(hot)}</td>
+    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#2f5d8a">${anFmt(cold)}</td>
+    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#c0392b">${anFmt(fake)}</td>
     <td style="font-family:var(--mono);text-align:right;font-weight:700;color:var(--muted)">${anFmt(no_out)}</td>
     <td>${dlN(kTotCv,conv,'var(--cv)')}</td>
-    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#7c3aed">${anFmt(recs.filter(x=>x.cv_month&&x.cv_month===x.lead_month).length)}</td>
+    <td style="font-family:var(--mono);text-align:right;font-weight:700;color:#7c3aed">${anFmt(totM0.length)}</td>
   </tr>`;
 
   document.getElementById('an-statln').textContent=
-    `${rows.length} rows · ${anFmt(pushed)} pushed · ${anFmt(audited)} audited · Conv ★ = closes in period`;
+    `${rows.length} rows · ${anFmt(pushed)} pushed · ${anFmt(audited)} audited · Conv ★ = closes in period · M0 = same-month close`;
 }
 function anSrt(col){if(anSortCol===col)anSortDir*=-1;else{anSortCol=col;anSortDir=-1;}anRender();}
 
-// ── Drill modal — maps Ananya → AD modal format for download ──────────
-function anDrillModal(key, label){
+// Drill modal — reuses AD modal
+function anDrillModal(key,label){
   const leads=AN_ROWS[key]||[];
-  modalAll=leads.map(r=>{
-    const esc=s=>(s||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    return{
-      biz_name:  r.customer||'—',
-      phone:     r.phone||'—',
-      city:      r.city,
-      source:    r.bucket+(r.fake_flag?' ⚑':''),
-      tele:      '',
-      bde:       r.bde,
-      fwd_date:  r.lead_date||'',
-      meet_date: '',
-      fv_date:   '',
-      cv_date:   r.cv_date||'',
-      met:       r.connected,
-      verified:  r.hot||r.cold,
-      tat:       null,
-      remark:    r.call_outcome||'',
-      cm_remark: r.spoors_link?'Spoors: '+r.spoors_link:'',
-      row_num:   r.source_id||'',
-    };
-  });
+  modalAll=leads.map(r=>({
+    biz_name:r.customer||'—',phone:r.phone||'—',city:r.city,
+    source:r.bucket+(r.fake_flag?' ⚑':''),tele:'',bde:r.bde,
+    fwd_date:r.lead_date||'',meet_date:'',fv_date:'',cv_date:r.cv_date||'',
+    met:r.connected,verified:r.hot||r.cold,tat:null,
+    remark:r.call_outcome||'',
+    cm_remark:r.spoors_link?'Spoors: '+r.spoors_link:'',
+    row_num:r.source_id||'',
+  }));
   document.getElementById('modalTitle').innerHTML=
-    `<span style="color:var(--acc)">${leads.length} leads</span> — ${label||'Ananya'}`;
+    `<span style="color:var(--acc)">${leads.length} leads</span>${label?' — '+label:''}`;
   document.getElementById('modalSub').textContent=
     (anSelMonth?AN_MN[anSelMonth]||anSelMonth:'All months')+' · AI Audited (Ananya)';
   document.getElementById('modalSearch').value='';
@@ -1134,40 +1202,12 @@ function anDrillModal(key, label){
   document.getElementById('modalBg').classList.add('open');
 }
 
-// ── Init ──────────────────────────────────────────────────────────────
-
-// ── Ananya select-based filters ───────────────────────────────────────
-function anPickDimSel(val){
-  anDim=val;anSortCol=1;anSortDir=-1;anRender();
-}
-function anFilterSel(type, el){
-  const val=el.value;
-  if(type==='city'){
-    anSel.city=val?new Set([val]):new Set(anUniq('city'));
-  } else if(type==='bde'){
-    anSel.bde=val?new Set([val]):new Set(anUniq('bde'));
-  } else if(type==='bucket'){
-    anSel.bucket=val?new Set([val]):new Set(['Hot','Cold','Fake','No Outcome','Not Connected','Other']);
-  }
-  anRender();
-}
-function anPopulateSelects(){
-  const cityEl=document.getElementById('an-citysel');
-  const bdeEl=document.getElementById('an-bdesel');
-  if(cityEl){
-    const cur=cityEl.value;
-    cityEl.innerHTML='<option value="">All cities</option>'+anUniq('city').map(v=>`<option value="${v.replace(/"/g,'&quot;')}"${v===cur?' selected':''}>${v}</option>`).join('');
-  }
-  if(bdeEl){
-    const cur=bdeEl.value;
-    bdeEl.innerHTML='<option value="">All</option>'+anUniq('bde').map(v=>`<option value="${v.replace(/"/g,'&quot;')}"${v===cur?' selected':''}>${v}</option>`).join('');
-  }
-}
+// Init
 function initAN(){
   anSel.city=new Set(anUniq('city'));
   anSel.bde=new Set(anUniq('bde'));
   anSel.bucket=new Set(['Hot','Cold','Fake','No Outcome','Not Connected','Other']);
-  anPopulateSelects();
+  Object.keys(AN_MC).forEach(id=>{anBuildMS(id);anUpdateLbl(id);});
   anBuildStrip();anRender();
 }
 
